@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>เช็คลิสงาน</title>
+  <style>
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body { margin: 0; padding: 20px; background: #f3f4f6; color: #1f2937; }
+    h1 { font-size: 24px; margin-bottom: 16px; color: #1e3a8a; text-align: center; }
+    .input-group { display: flex; gap: 8px; margin-bottom: 20px; }
+    input[type="text"] {
+      flex: 1; padding: 12px; border: 1px solid #d1d5db;
+      border-radius: 10px; font-size: 16px; outline: none;
+    }
+    button.add-btn {
+      padding: 12px 18px; background: #2563eb; color: #fff;
+      border: none; border-radius: 10px; font-size: 16px; font-weight: bold;
+    }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff; padding: 14px; border-radius: 12px;
+      margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .task-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .task-left input[type="checkbox"] { width: 20px; height: 20px; accent-color: #2563eb; }
+    .done { text-decoration: line-through; color: #9ca3af; }
+    .del-btn {
+      background: #fee2e2; color: #dc2626; border: none;
+      padding: 6px 10px; border-radius: 8px; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>เช็คลิสงาน</h1>
+  <div class="input-group">
+    <input type="text" id="taskInput" placeholder="พิมพ์งานที่ต้องทำ...">
+    <button class="add-btn" onclick="addTask()">เพิ่ม</button>
+  </div>
+  <ul id="taskList"></ul>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('my_tasks') || '[]');
+
+    function saveAndRender() {
+      localStorage.setItem('my_tasks', JSON.stringify(tasks));
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <label class="task-left">
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${index})">
+            <span class="${task.done ? 'done' : ''}">${task.text}</span>
+          </label>
+          <button class="del-btn" onclick="deleteTask(${index})">ลบ</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.unshift({ text, done: false });
+      input.value = '';
+      saveAndRender();
+    }
+
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      saveAndRender();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveAndRender();
+    }
+
+    saveAndRender();
+  </script>
+</body>
+</html>
